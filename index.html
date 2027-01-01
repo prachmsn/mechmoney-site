@@ -6,6 +6,11 @@
     <title>MechMoney — Engineering × Investing</title>
   </head>
   <body>
+    <!-- Netlify finds forms in static HTML at deploy time; the visible form is NewsletterCard in src/App.jsx -->
+    <form name="newsletter" data-netlify="true" netlify-honeypot="website" hidden>
+      <input type="email" name="email" />
+      <input type="text" name="website" />
+    </form>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
