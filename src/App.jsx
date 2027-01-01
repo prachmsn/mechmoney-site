@@ -249,19 +249,63 @@ const sampleCheats = [
 // === Blog/Notes stub ===
 function NewsletterCard() {
   const [email, setEmail] = useState("");
+  const [website, setWebsite] = useState(""); // honeypot: people never see it, bots fill it in
+  const [status, setStatus] = useState("idle"); // idle | sending | done | error
+
+  const subscribe = async (e) => {
+    e.preventDefault();
+    setStatus("sending");
+    try {
+      // Saved by Netlify Forms; field names must match the hidden form in index.html
+      const res = await fetch("/", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ "form-name": "newsletter", email, website }).toString(),
+      });
+      if (!res.ok) throw new Error(`Sign-up failed: ${res.status}`);
+      setEmail("");
+      setStatus("done");
+    } catch {
+      setStatus("error");
+    }
+  };
+
   return (
     <Card title="Newsletter (weekly)">
       <p className="text-sm text-gray-600">Short engineering explainers + investing calculators and case studies. Free. Unsubscribe anytime.</p>
-      <div className="flex gap-2 mt-2">
+      <form className="flex gap-2 mt-2" onSubmit={subscribe}>
         <input
-          className="flex-1 border border-gray-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-black/10"
+          className="flex-1 min-w-0 border border-gray-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-black/10"
           placeholder="you@example.com"
+          aria-label="Email address"
+          name="email"
+          autoComplete="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           type="email"
+          required
         />
-        <button className="rounded-2xl px-4 py-2 bg-black text-white hover:opacity-90" onClick={() => alert("Hook this to Mailchimp/ConvertKit.")}>Subscribe</button>
-      </div>
+        <input
+          className="hidden"
+          name="website"
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden="true"
+          value={website}
+          onChange={(e) => setWebsite(e.target.value)}
+        />
+        <button
+          type="submit"
+          disabled={status === "sending"}
+          className="rounded-2xl px-4 py-2 bg-black text-white hover:opacity-90 disabled:opacity-50"
+        >
+          {status === "sending" ? "Sending…" : "Subscribe"}
+        </button>
+      </form>
+      <p className="text-sm" role="status">
+        {status === "done" && <span className="text-green-700">Thanks! You're on the list.</span>}
+        {status === "error" && <span className="text-red-700">Sorry, that didn't go through. Please try again.</span>}
+      </p>
     </Card>
   );
 }
