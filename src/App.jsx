@@ -79,7 +79,8 @@ function FutureValueCalculator() {
 
   const totalContrib = useMemo(() => P0 + PMT * 12 * t, [P0, PMT, t]);
   const gain = fv - totalContrib;
-  const cagr = useMemo(() => (t > 0 && P0 > 0 ? Math.pow(fv / P0, 1 / t) - 1 : 0), [fv, P0, t]);
+  // Yearly growth rate once compounding is included; contributions don't affect it
+  const effectiveRate = useMemo(() => (n > 0 ? Math.pow(1 + rm, n) - 1 : 0), [rm, n]);
 
   return (
     <Card title="Future Value (with monthly contributions)">
@@ -96,7 +97,7 @@ function FutureValueCalculator() {
       </Row>
       <Row>
         <Stat label="Estimated profit" value={`฿${fmt(gain)}`} />
-        <Stat label="Implied CAGR on lump sum" value={`${(cagr * 100).toFixed(2)}%`} />
+        <Stat label="Effective annual return (after compounding)" value={`${(effectiveRate * 100).toFixed(2)}%`} />
       </Row>
       <p className="text-xs text-gray-500">Assumes constant returns; not financial advice. Adjust fees/taxes below if needed.</p>
     </Card>
